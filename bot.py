@@ -87,7 +87,8 @@ BAR_MS = 60_000
 class Leg:
     """One asset's open leg (or the wait for one) and its close history."""
 
-    def __init__(self):
+    def __init__(self, symbol):
+        self.symbol = symbol
         self.closes = deque(maxlen=32)
         self.entry_close = None
         self.entry_seq = None
@@ -160,11 +161,7 @@ class Rider:
     """Keeps one Leg per asset and answers one batch with its orders."""
 
     def __init__(self):
-        self.legs = {}
-        for symbol in ASSETS:
-            leg = Leg()
-            leg.symbol = symbol
-            self.legs[symbol] = leg
+        self.legs = {symbol: Leg(symbol) for symbol in ASSETS}
         self.window_start_ms = None
 
     def note_hello(self, state):
